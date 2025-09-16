@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GateDash — Food to Your Gate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <h1 class="text-center text-3xl font-bold my-6">GateDash</h1>
+  <main class="max-w-3xl mx-auto p-4 bg-white rounded shadow">
+    <div id="menu" class="grid gap-4"></div>
+    <button id="checkoutBtn" class="mt-4 w-full bg-black text-white rounded-lg py-3 disabled:opacity-50" disabled>
+      Pay Securely with Square
+    </button>
+  </main>
+<script>
+let MENU_DATA=[];
+const menuDiv=document.getElementById('menu');
+const btn=document.getElementById('checkoutBtn');
+fetch('/assets/menu.json').then(r=>r.json()).then(data=>{
+  MENU_DATA=data.categories.flatMap(c=>c.items.map(it=>({...it,category:c.name})));
+  menuDiv.innerHTML=MENU_DATA.map((it,i)=>
+    '<div class="flex justify-between items-center border p-2 rounded"><div>'+it.name+'</div><div>$'+(it.price_cents/100).toFixed(2)+'</div><button data-i="'+i+'" class="add px-2 py-1 bg-green-500 text-white rounded">Add</button></div>'
+  ).join('');
+  document.querySelectorAll('.add').forEach(b=>b.onclick=()=>{btn.disabled=false; alert('Added '+MENU_DATA[b.dataset.i].name);});
+}).catch(e=>menuDiv.textContent='Menu load error: '+e);
+btn.onclick=async()=>{
+  const res=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:MENU_DATA.slice(0,1)})});
+  const data=await res.json();
+  if(data.url) location.href=data.url; else alert('Error: '+JSON.stringify(data));
+};
+</script>
+</body>
+</html>

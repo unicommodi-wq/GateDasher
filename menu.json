@@ -1,0 +1,20 @@
+{
+  "restaurant": "Starbucks (In-Terminal)",
+  "categories": [
+    {
+      "name": "Espresso & Lattes (Grande)",
+      "items": [
+        {
+          "id": "caffe_latte",
+          "name": "Caff\u00e8 Latte",
+          "price_cents": 965
+        },
+        {
+          "id": "cappuccino",
+          "name": "Cappuccino",
+          "price_cents": 975
+        }
+      ]
+    }
+  ]
+}
